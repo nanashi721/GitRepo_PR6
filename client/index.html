@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sum Calculator Client</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 620px;
+      margin: 40px auto;
+      padding: 28px;
+      text-align: center;
+      background: #f4f6f9;
+      color: #202735;
+    }
+    main {
+      background: #fff;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 5px 22px rgba(0,0,0,.08);
+    }
+    h1 { margin-top: 0; }
+    .field { margin: 18px 0; text-align: left; }
+    label { display: block; margin-bottom: 7px; }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 1px solid #cbd2dc;
+      border-radius: 7px;
+    }
+    button {
+      margin-top: 8px;
+      border: 0;
+      background: #2459a6;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #194783; }
+    #result { margin-top: 22px; font-weight: bold; overflow-wrap: anywhere; }
+    .error { color: #c62828; }
+    .success { color: #18743a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Sum Calculator Service</h1>
+    <p>Enter two numbers to calculate their sum using a remote web service.</p>
+
+    <div class="field">
+      <label for="numberA">Enter first number (a):</label>
+      <input type="number" id="numberA" placeholder="e.g., 1" step="any">
+    </div>
+
+    <div class="field">
+      <label for="numberB">Enter second number (b):</label>
+      <input type="number" id="numberB" placeholder="e.g., 2" step="any">
+    </div>
+
+    <button id="calculateButton" type="button">Calculate Sum</button>
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+  <script>
+    // Після розгортання сервера замініть адресу нижче на свою адресу Render Web Service.
+    const SERVICE_URL = "https://YOUR-SUM-SERVICE.onrender.com";
+
+    async function calculateSum() {
+      const a = document.getElementById("numberA").value.trim();
+      const b = document.getElementById("numberB").value.trim();
+      const resultDiv = document.getElementById("result");
+
+      if (a === "" || b === "") {
+        resultDiv.className = "error";
+        resultDiv.textContent = "Please enter both numbers.";
+        return;
+      }
+
+      resultDiv.className = "";
+      resultDiv.textContent = "Calculating...";
+
+      try {
+        const url = `${SERVICE_URL}/sum?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "An error occurred.");
+        }
+
+        resultDiv.className = "success";
+        resultDiv.textContent = `Sum of ${data.a} and ${data.b} is ${data.sum}`;
+      } catch (error) {
+        resultDiv.className = "error";
+        resultDiv.textContent =
+          error.message === "Failed to fetch"
+            ? "Failed to connect to the server. Check the service URL and try again."
+            : error.message;
+      }
+    }
+
+    document.getElementById("calculateButton").addEventListener("click", calculateSum);
+  </script>
+</body>
+</html>
